@@ -17,5 +17,5 @@ class ShakespeareData(Dataset):
 
     def __getitem__(self, index):
         input_seq = torch.tensor([self.stoi[ch] for ch in self.corpus[index : index+self.block_size]])
-        target_word = torch.tensor([self.stoi[self.corpus[index+self.block_size]]])
-        return input_seq, target_word
+        target_seq = torch.tensor([self.stoi[ch] for ch in self.corpus[index + 1 : index+self.block_size+1]])
+        return input_seq, target_seq
