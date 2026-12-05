@@ -13,11 +13,11 @@ class CausalSelfAttention(nn.Module):
         self.device = device
         self.head_dim = emb_dim // n_heads
 
-        self.W_q = torch.nn.Linear(self.D,self.D)
-        self.W_k = torch.nn.Linear(self.D, self.D)
-        self.W_v = torch.nn.Linear(self.D, self.D)
+        self.W_q = torch.nn.Linear(self.D,self.D, device=self.device)
+        self.W_k = torch.nn.Linear(self.D, self.D, device=self.device)
+        self.W_v = torch.nn.Linear(self.D, self.D, device=self.device)
 
-        self.output_proj = torch.nn.Linear(self.D, self.D)
+        self.output_proj = torch.nn.Linear(self.D, self.D, device=self.device)
 
     def forward(self, x):
         B = x.shape[0]
