@@ -40,20 +40,49 @@ class CausalSelfAttention(nn.Module):
         output = self.output_proj(attn)
         return output
 
+class TransformerBlock(nn.Module):
+    def __init__(self, emb_dim, n_heads, device = 'cpu'):
+        super().__init__()
+        self.layernorm1 = nn.LayerNorm(emb_dim)
+        self.attention = CausalSelfAttention(emb_dim, n_heads, device)
+        self.layernorm2 = nn.LayerNorm(emb_dim)
+        self.MLP = nn.Sequential(
+            nn.Linear(emb_dim, 4*emb_dim),
+            nn.ReLU(),
+            nn.Linear(4*emb_dim, emb_dim)
+        )
+    def forward(self, x):
+        norm1_x = self.layernorm1(x)
+        attn_x = self.attention(norm1_x)
+        x = attn_x + x
+        norm2_x = self.layernorm2(x)
+        mlp_x = self.MLP(norm2_x)
+        x = mlp_x + x
+        return x
 
-class GPT2(nn.Module):
-    def __init__(self, vocab_size):
+
+class miniGPT(nn.Module):
+    def __init__(self, vocab_size, emb_dim = 768, block_size = 3, n_heads = 8, n_layers = 6, device='cpu'):
         super().__init__()
 
-        self.token_embedding = nn.Embedding(vocab_size, vocab_size)
+        self.token_embedding = nn.Embedding(vocab_size, emb_dim)
+        self.positional_encoding = nn.Embedding(block_size, emb_dim)
+        self.transformer_blocks = nn.ModuleList([TransformerBlock(emb_dim, n_heads, device) for _ in range(n_layers)])
+        self.classification_head = nn.Linear(emb_dim, vocab_size)
 
     def forward(self, x):
-        return self.token_embedding(x)
+        x = self.token_embedding(x)
+        print(f"Shape after token emb: {x.shape}")
+        x = x + self.positional_encoding(torch.arange(0, x.shape[-2], dtype = torch.long, device=x.device))
+        for block in self.transformer_blocks:
+            x = block(x)
+        return self.classification_head(x)
 
     def generate(self, x):
         pass
 
-attention = CausalSelfAttention(128, 8)
-x = torch.randn(1, 3, 128)
-y = attention(x)
-print(f"Shape: {y.shape}")
+
+x = torch.randint(1, 5, (2, 3))
+gpt = miniGPT(5)
+z = gpt(x)
+print(f"Shape: {z.shape}")
