@@ -68,21 +68,31 @@ class miniGPT(nn.Module):
         self.token_embedding = nn.Embedding(vocab_size, emb_dim)
         self.positional_encoding = nn.Embedding(block_size, emb_dim)
         self.transformer_blocks = nn.ModuleList([TransformerBlock(emb_dim, n_heads, device) for _ in range(n_layers)])
+        self.final_layernorm = nn.LayerNorm(emb_dim)
         self.classification_head = nn.Linear(emb_dim, vocab_size)
 
     def forward(self, x):
         x = self.token_embedding(x)
-        print(f"Shape after token emb: {x.shape}")
         x = x + self.positional_encoding(torch.arange(0, x.shape[-2], dtype = torch.long, device=x.device))
         for block in self.transformer_blocks:
             x = block(x)
+        x = self.final_layernorm(x)
         return self.classification_head(x)
 
-    def generate(self, x):
-        pass
+    def generate(self, x, max_tokens):
+        for _ in range(max_tokens):
+            logits = self.forward(x)
+            logits = logits[:, -1, :]
+            probabilities = torch.softmax(logits, dim=-1)
+            target = torch.argmax(probabilities, dim=-1, keepdim=True)
+            print(target)
+            x = torch.cat((x, target), dim=-1)
+        
 
 
-x = torch.randint(1, 5, (2, 3))
-gpt = miniGPT(5)
+x = torch.randint(0, 5, (2, 3))
+gpt = miniGPT(5, block_size=20)
 z = gpt(x)
 print(f"Shape: {z.shape}")
+
+gpt.generate(x, 5)
