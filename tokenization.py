@@ -11,6 +11,7 @@ class ShakespeareData(Dataset):
         self.block_size = context_window_size
 
         self.stoi = {ch: i for i, ch in enumerate(self.vocab)}
+        self.itos = {i: ch for i, ch in enumerate(self.vocab)}
         
     def __len__(self):
         return self.length - self.block_size - 2
@@ -19,3 +20,9 @@ class ShakespeareData(Dataset):
         input_seq = torch.tensor([self.stoi[ch] for ch in self.corpus[index : index+self.block_size]])
         target_seq = torch.tensor([self.stoi[ch] for ch in self.corpus[index + 1 : index+self.block_size+1]])
         return input_seq, target_seq
+
+    def getVocabSize(self):
+        return len(self.vocab)
+
+    def idtoString(self, x : int):
+        return self.itos(x)

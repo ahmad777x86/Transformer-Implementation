@@ -1,7 +1,6 @@
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from tokenization import ShakespeareData
 import math
 
 
@@ -43,13 +42,13 @@ class CausalSelfAttention(nn.Module):
 class TransformerBlock(nn.Module):
     def __init__(self, emb_dim, n_heads, device = 'cpu'):
         super().__init__()
-        self.layernorm1 = nn.LayerNorm(emb_dim)
+        self.layernorm1 = nn.LayerNorm(emb_dim, device=device)
         self.attention = CausalSelfAttention(emb_dim, n_heads, device)
-        self.layernorm2 = nn.LayerNorm(emb_dim)
+        self.layernorm2 = nn.LayerNorm(emb_dim, device=device)
         self.MLP = nn.Sequential(
-            nn.Linear(emb_dim, 4*emb_dim),
+            nn.Linear(emb_dim, 4*emb_dim, device=device),
             nn.ReLU(),
-            nn.Linear(4*emb_dim, emb_dim)
+            nn.Linear(4*emb_dim, emb_dim, device=device)
         )
     def forward(self, x):
         norm1_x = self.layernorm1(x)
@@ -65,11 +64,11 @@ class miniGPT(nn.Module):
     def __init__(self, vocab_size, emb_dim = 768, block_size = 3, n_heads = 8, n_layers = 6, device='cpu'):
         super().__init__()
 
-        self.token_embedding = nn.Embedding(vocab_size, emb_dim)
-        self.positional_encoding = nn.Embedding(block_size, emb_dim)
-        self.transformer_blocks = nn.ModuleList([TransformerBlock(emb_dim, n_heads, device) for _ in range(n_layers)])
-        self.final_layernorm = nn.LayerNorm(emb_dim)
-        self.classification_head = nn.Linear(emb_dim, vocab_size)
+        self.token_embedding = nn.Embedding(vocab_size, emb_dim, device=device)
+        self.positional_encoding = nn.Embedding(block_size, emb_dim, device=device)
+        self.transformer_blocks = nn.ModuleList([TransformerBlock(emb_dim, n_heads, device=device) for _ in range(n_layers)])
+        self.final_layernorm = nn.LayerNorm(emb_dim, device=device)
+        self.classification_head = nn.Linear(emb_dim, vocab_size, device=device)
 
     def forward(self, x):
         x = self.token_embedding(x)
@@ -79,20 +78,10 @@ class miniGPT(nn.Module):
         x = self.final_layernorm(x)
         return self.classification_head(x)
 
-    def generate(self, x, max_tokens):
-        for _ in range(max_tokens):
-            logits = self.forward(x)
-            logits = logits[:, -1, :]
-            probabilities = torch.softmax(logits, dim=-1)
-            target = torch.argmax(probabilities, dim=-1, keepdim=True)
-            print(target)
-            x = torch.cat((x, target), dim=-1)
         
 
-
-x = torch.randint(0, 5, (2, 3))
-gpt = miniGPT(5, block_size=20)
-z = gpt(x)
-print(f"Shape: {z.shape}")
-
-gpt.generate(x, 5)
+if __name__ == "__main__":
+    x = torch.randint(0, 5, (2, 3))
+    gpt = miniGPT(5, block_size=20)
+    z = gpt(x)
+    print(f"Shape: {z.shape}")
