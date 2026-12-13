@@ -4,12 +4,19 @@ from torch.utils.data import DataLoader
 
 from model import miniGPT
 from tokenization import ShakespeareData
+from utils import generate
+
+import configparser
+
+
+config = configparser.ConfigParser()
+config.read("config.cfg")
 
 # Config
-MAX_ITER = 5000
-BATCH_SIZE = 64
-BLOCK_SIZE = 20
-DEVICE = 'cuda'
+MAX_ITER = config["training"].getint("MAX_ITER")
+BATCH_SIZE = config["training"].getint("BATCH_SIZE")
+BLOCK_SIZE = config["model"].getint("BLOCK_SIZE")
+DEVICE = config["model"]["DEVICE"]
 
 # Initializations
 dataset = ShakespeareData()
@@ -47,23 +54,9 @@ for iteration in range(MAX_ITER):
         print(f"Iteration: {iteration} | Loss: {loss.item():.2f}")
 
 # Test Generation
-def generate(x : str, max_tokens):
-    for i in x:
-        print(i, end='')
-    X = []
-    for ch in x:
-        X.append(dataset.stoi[ch]) 
-    X = torch.tensor(X, device=DEVICE)
-    X = X.reshape(1, -1)
 
-    for _ in range(max_tokens):
-        logits = model(X)
-        logits = logits[:, -1, :]
-        probabilities = torch.softmax(logits, dim=-1)
-        target = torch.argmax(probabilities, dim=-1, keepdim=True)
-        print(dataset.itos[target.item()], end='')
-        X = torch.cat((X, target), dim=-1)
+prompt = "I'm hungry what do I make "
 
-prompt = "I like"
+generate(model, dataset, prompt, 15, DEVICE)
 
-generate(prompt, 10)
+torch.save(model.state_dict(), 'model.pth')
