@@ -20,6 +20,6 @@ print(f"Total model parameters: {total_params:,}")
 
 model.load_state_dict(torch.load('model.pth'))
 
-prompt = "By love"
+prompt = "ROMEO"
 
-generate(model, dataset, prompt, 15, DEVICE)
+generate(model, dataset, prompt, 35, DEVICE)

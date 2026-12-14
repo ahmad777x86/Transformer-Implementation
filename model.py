@@ -47,7 +47,7 @@ class TransformerBlock(nn.Module):
         self.layernorm2 = nn.LayerNorm(emb_dim, device=device)
         self.MLP = nn.Sequential(
             nn.Linear(emb_dim, 4*emb_dim, device=device),
-            nn.ReLU(),
+            nn.GELU(),
             nn.Linear(4*emb_dim, emb_dim, device=device)
         )
     def forward(self, x):

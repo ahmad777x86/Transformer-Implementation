@@ -19,7 +19,7 @@ BLOCK_SIZE = config["model"].getint("BLOCK_SIZE")
 DEVICE = config["model"]["DEVICE"]
 
 # Initializations
-dataset = ShakespeareData()
+dataset = ShakespeareData(context_window_size=16)
 dataloader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
 model = miniGPT(dataset.getVocabSize(), block_size=BLOCK_SIZE, device=DEVICE)
 criterion = nn.CrossEntropyLoss()
