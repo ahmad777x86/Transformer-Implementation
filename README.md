@@ -24,7 +24,7 @@ The transformer is trianed in a similar way to normal networks (predict, loss, s
 
 The text data is arranged in dataset as:
 
-<img src = "./image.png" width = 210>
+<img src = "./dataset_spec.png" width = 350>
 
 After passing features through network, the logits and targets need to be shaped as:
 
