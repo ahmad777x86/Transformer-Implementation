@@ -2,7 +2,7 @@ import torch
 
 from model import miniGPT
 from tokenization import ShakespeareData
-from utils import generate
+from utils import generateGreedyDecoding, generateTopK
 
 import configparser
 
@@ -20,6 +20,10 @@ print(f"Total model parameters: {total_params:,}")
 
 model.load_state_dict(torch.load('model.pth'))
 
-prompt = "ROMEO"
+prompt = "I"
 
-generate(model, dataset, prompt, 35, DEVICE)
+print("Greedy Decoding: ")
+generateGreedyDecoding(model, dataset, prompt, 35, DEVICE)
+
+print("\nTopK sampling: ")
+generateTopK(model, dataset, prompt, 3, 35, DEVICE)

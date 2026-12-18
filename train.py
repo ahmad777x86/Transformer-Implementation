@@ -4,7 +4,7 @@ from torch.utils.data import DataLoader
 
 from model import miniGPT
 from tokenization import ShakespeareData
-from utils import generate
+from utils import generateGreedyDecoding
 
 import configparser
 
@@ -19,7 +19,7 @@ BLOCK_SIZE = config["model"].getint("BLOCK_SIZE")
 DEVICE = config["model"]["DEVICE"]
 
 # Initializations
-dataset = ShakespeareData(context_window_size=16)
+dataset = ShakespeareData(context_window_size=BLOCK_SIZE//2)
 dataloader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
 model = miniGPT(dataset.getVocabSize(), block_size=BLOCK_SIZE, device=DEVICE)
 criterion = nn.CrossEntropyLoss()
@@ -57,6 +57,6 @@ for iteration in range(MAX_ITER):
 
 prompt = "I'm hungry what do I make "
 
-generate(model, dataset, prompt, 15, DEVICE)
+generateGreedyDecoding(model, dataset, prompt, 15, DEVICE)
 
 torch.save(model.state_dict(), 'model.pth')

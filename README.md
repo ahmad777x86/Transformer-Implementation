@@ -35,6 +35,16 @@ Now we can plug those both in loss function, call backward pass, and step the op
 
 ---
 
+# Inference
+
+For inference, there are multiple ways to choose our token from the output of the model i.e. (the common ones):
+- Greedy Decoding
+- Top-K Sampling
+
+I've implemented both of these in `utils.py`.
+
+It can be seen that greedy decoding has the same output everytime for the same prompt, whereas due to the nature of top-k sampling the output generated using it is different every time.
+
 # How to run this Repository
 
 - Clone the repo
