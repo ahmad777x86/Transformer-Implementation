@@ -45,6 +45,8 @@ I've implemented both of these in `utils.py`.
 
 It can be seen that greedy decoding has the same output everytime for the same prompt, whereas due to the nature of top-k sampling the output generated using it is different every time.
 
+An important point about inference is regarding `max_tokens`,  in general, max tokens parameter should be chosen less than or equal to the max block size the model was initialised with. But if the sequence-length/context window in training dataset is less than max block size, then the model will only produce meaningful output uptill the context window size, since it only dealt with or trained positions ranging from `0` to `context_window_size - 1`.
+
 # How to run this Repository
 
 - Clone the repo

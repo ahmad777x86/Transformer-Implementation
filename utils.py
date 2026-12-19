@@ -19,7 +19,7 @@ def generateGreedyDecoding(model, dataset, x : str, max_tokens : int, device : s
             print(dataset.itos[target.item()], end='')
             X = torch.cat((X, target), dim=-1)
 
-def generateTopK(model, dataset, x : str, k :int , max_tokens : int, device : str):
+def generateTopK(model, dataset, x : str, k : int , temperature : float, max_tokens : int, device : str):
     for i in x:
         print(i, end='')
     X = []
@@ -33,6 +33,8 @@ def generateTopK(model, dataset, x : str, k :int , max_tokens : int, device : st
             logits = model(X)
             logits = logits[:, -1, :]
             top_k_values, top_k_indices = torch.topk(logits, k, dim=-1)
+            if (temperature != 0.0):
+                top_k_values = top_k_values / temperature
             top_k_values = torch.softmax(top_k_values, dim=-1)
             idx_in_k = torch.multinomial(top_k_values, num_samples=1)
             target = torch.gather(top_k_indices, dim=-1, index=idx_in_k)

@@ -22,8 +22,11 @@ model.load_state_dict(torch.load('model.pth'))
 
 prompt = "I"
 
+# Choose max tokens according to max_block_size in general
+# Unless max_block_size is not equal to context window of training dataset, which is the case here
+
 print("Greedy Decoding: ")
-generateGreedyDecoding(model, dataset, prompt, 35, DEVICE)
+generateGreedyDecoding(model, dataset, prompt, 32, DEVICE)
 
 print("\nTopK sampling: ")
-generateTopK(model, dataset, prompt, 3, 35, DEVICE)
+generateTopK(model, dataset, prompt, 3, 0.5, 32, DEVICE)
