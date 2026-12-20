@@ -1,4 +1,5 @@
 import torch
+import matplotlib.pyplot as plt
 
 from model import miniGPT
 from tokenization import ShakespeareData
@@ -19,6 +20,14 @@ total_params = sum(p.numel() for p in model.parameters())
 print(f"Total model parameters: {total_params:,}")
 
 model.load_state_dict(torch.load('model.pth'))
+
+embeddings = model.token_embedding.weight.detach().cpu()
+tokens = ['!', '$', ',', '.', 'a', 'e', 'i', 'o', 'u']
+
+for label in tokens: 
+    plt.scatter(embeddings[dataset.stoi[label], 0], embeddings[dataset.stoi[label], 1], label = label)
+plt.legend()
+plt.show()
 
 prompt = "I"
 
