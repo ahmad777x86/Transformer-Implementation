@@ -45,7 +45,6 @@ def generateTopK(model, dataset, x : str, k : int , temperature : float, max_tok
 
 def embeddingsCosineSimilarity(embeddings, dataset, lower = 15, upper = 33):
     embeddings = F.normalize(embeddings, p=2, dim = -1)
-    
     embeddings = embeddings[lower:upper]
 
     cos_sim = embeddings @ embeddings.T
@@ -58,7 +57,7 @@ def embeddingsCosineSimilarity(embeddings, dataset, lower = 15, upper = 33):
     "ytick.labelsize": 7,   
     })
 
-    fig, ax = plt.subplots()
+    _, ax = plt.subplots()
 
     ax.imshow(cos_sim.numpy(), extent=[lower, upper, upper, lower])
     labels = [i.replace("\n", "\\n").replace(" ", "Space").replace(",", "Comma").replace(".", "Dot").replace("-", "Hyphen").replace("\'", "Quote")

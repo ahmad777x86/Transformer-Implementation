@@ -24,7 +24,7 @@ The transformer is trianed in a similar way to normal networks (predict, loss, s
 
 The text data is arranged in dataset as:
 
-<img src = "./dataset_spec.png" width = 350>
+<img src = "./src/dataset_spec.png" width = 350>
 
 After passing features through network, the logits and targets need to be shaped as:
 
@@ -32,6 +32,8 @@ After passing features through network, the logits and targets need to be shaped
 - Logits need to be flattened as: `Batch, Seq_len, vocab_size` -> `Batch*Seq_len, vocab_size`
 
 Now we can plug those both in loss function, call backward pass, and step the optimizer afterwards.
+
+In this project, I experimented training the model with 5000 iterations and different context window sizes.
 
 ---
 
@@ -49,11 +51,22 @@ An important point about inference is regarding `max_tokens`,  in general, max t
 
 ---
 
-# Visualizations
+# Visualizations and Profiling
 
 Cosine Similarity between punctuation token embeddings: 
 
-<img src = "./punctuation_embed.png" width = 350>
+<img src = "./src/punctuation_embed.png" width = 350>
+
+There are some understandable entries here like the `Quote` and `Space` having less similarity since they don't usually show up together. But at the same time, since the model didn't go through much textual data (trained for 5000 iterations only), the embeddings for symbols like & or $ aren't learned enough for them to have less similarity to other symbols.
+
+
+Perfetto (UI tool) trace for perfomance of a single inference run on sequence length of 30:
+
+<img src = "./src/trace_ss.png" width = 650>
+
+It takes about 14 ms, after lazy loading, for the input to pass through the whole model of 42 million parameters.
+
+---
 
 # How to run this Repository
 
