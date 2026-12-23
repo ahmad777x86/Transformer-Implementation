@@ -47,8 +47,17 @@ It can be seen that greedy decoding has the same output everytime for the same p
 
 An important point about inference is regarding `max_tokens`,  in general, max tokens parameter should be chosen less than or equal to the max block size the model was initialised with. But if the sequence-length/context window in training dataset is less than max block size, then the model will only produce meaningful output uptill the context window size, since it only dealt with or trained positions ranging from `0` to `context_window_size - 1`.
 
+---
+
+# Visualizations
+
+Cosine Similarity between punctuation token embeddings: 
+
+<img src = "./punctuation_embed.png" width = 350>
+
 # How to run this Repository
 
+- Install necessary packages.
 - Clone the repo
 - Put your dataset in a `.txt` file in the root folder.
 - Run `train.py` and then `inference.py`

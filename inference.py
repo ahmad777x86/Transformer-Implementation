@@ -1,9 +1,9 @@
 import torch
-import matplotlib.pyplot as plt
 
 from model import miniGPT
+import torch.nn.functional as F
 from tokenization import ShakespeareData
-from utils import generateGreedyDecoding, generateTopK
+from utils import generateGreedyDecoding, generateTopK, embeddingsCosineSimilarity
 
 import configparser
 
@@ -22,12 +22,8 @@ print(f"Total model parameters: {total_params:,}")
 model.load_state_dict(torch.load('model.pth'))
 
 embeddings = model.token_embedding.weight.detach().cpu()
-tokens = ['!', '$', ',', '.', 'a', 'e', 'i', 'o', 'u']
 
-for label in tokens: 
-    plt.scatter(embeddings[dataset.stoi[label], 0], embeddings[dataset.stoi[label], 1], label = label)
-plt.legend()
-plt.show()
+embeddingsCosineSimilarity(embeddings, dataset, 0, 9)
 
 prompt = "I"
 
